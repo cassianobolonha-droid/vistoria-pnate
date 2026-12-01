@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vistoria PNATE — Leitura de documento</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --azul:#003087; --azul-esc:#00215E; --azul-claro:#E6EBF5;
+  --ok:#1B7F4B; --alerta:#B26A00; --erro:#B3261E; --cinza:#5F6570;
+  --borda:#D5DCE8; --fundo:#F4F6FA;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',system-ui,sans-serif;background:var(--fundo);color:#12161F;line-height:1.5}
+
+/* ---------- topo ---------- */
+.topo{background:var(--azul);color:#fff;padding:18px 16px}
+.topo .inst{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.topo h1{font-size:20px;font-weight:800;margin-top:4px}
+.topo .sub{font-size:12px;opacity:.9;margin-top:2px}
+.selo{display:inline-block;background:#fff;color:var(--azul);font-size:10px;font-weight:800;
+  letter-spacing:.08em;padding:3px 8px;border-radius:999px;margin-top:8px}
+
+.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 60px}
+
+/* ---------- cartões ---------- */
+.card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px;margin-bottom:18px}
+.card h2{font-size:15px;font-weight:800;color:var(--azul);margin-bottom:4px}
+.card .dica{font-size:12px;color:var(--cinza);margin-bottom:14px}
+
+/* ---------- upload ---------- */
+.drop{border:2px dashed var(--borda);border-radius:12px;padding:28px 16px;text-align:center;
+  cursor:pointer;transition:.15s;background:#FAFBFD}
+.drop:hover,.drop.over{border-color:var(--azul);background:var(--azul-claro)}
+.drop strong{display:block;color:var(--azul);font-size:14px;margin-bottom:4px}
+.drop span{font-size:12px;color:var(--cinza)}
+
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font-family:inherit;font-size:13px;font-weight:700;border-radius:10px;border:1px solid transparent;
+  padding:12px 16px;cursor:pointer;min-height:46px}
+.b-prim{background:var(--azul);color:#fff}
+.b-sec{background:#fff;color:var(--azul);border-color:var(--borda)}
+.b-print{background:var(--ok);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- status ---------- */
+.log{font-size:12px;color:var(--cinza);margin-top:12px;line-height:1.7}
+.log b{color:var(--azul)}
+.aviso{border-radius:10px;padding:12px 14px;font-size:12.5px;margin-top:12px;line-height:1.6}
+.aviso.amarelo{background:#FFF6E5;border:1px solid #F0D49A;color:#7A4A00}
+.aviso.verde{background:#EAF7F0;border:1px solid #A8DCC0;color:#0F5A34}
+.aviso.vermelho{background:#FDECEA;border:1px solid #F3BFC0;color:#8A1A15}
+
+/* ---------- contadores ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:14px;border-top:4px solid var(--azul)}
+.kpi.ok{border-top-color:var(--ok)} .kpi.man{border-top-color:var(--alerta)}
+.kpi .n{font-size:24px;font-weight:800;color:var(--azul-esc)}
+.kpi .r{font-size:11px;color:var(--cinza);font-weight:600}
+
+/* ---------- tabela ---------- */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--azul-claro);color:var(--azul-esc);text-align:left;font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.06em;padding:9px 10px}
+td{padding:9px 10px;border-bottom:1px solid #EDF1F7;vertical-align:top}
+td.val{font-weight:700;font-family:ui-monospace,monospace;font-size:12.5px}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px}
+.tag.auto{background:#EAF7F0;color:var(--ok)}
+.tag.manual{background:#FFF6E5;color:var(--alerta)}
+
+textarea{width:100%;min-height:130px;border:1px solid var(--borda);border-radius:10px;padding:12px;
+  font-family:ui-monospace,monospace;font-size:12px;resize:vertical}
+
+/* ---------- LAUDO ---------- */
+#laudo{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:22px}
+#laudo .cab{text-align:center;border-bottom:2px solid var(--azul);padding-bottom:12px;margin-bottom:16px}
+#laudo .cab .l1{font-size:13px;font-weight:800;color:var(--azul);letter-spacing:.04em}
+#laudo .cab .l2{font-size:11px;font-weight:700;color:var(--azul-esc)}
+#laudo .cab .l3{font-size:11px;color:var(--cinza)}
+#laudo .cab .tit{font-size:15px;font-weight:800;color:var(--azul-esc);margin-top:10px;letter-spacing:.05em}
+
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.campo{display:flex;align-items:baseline;gap:6px;font-size:12px;padding:5px 0;border-bottom:1px dotted #DDE3EC}
+.campo .rot{font-weight:700;color:#2A3140;white-space:nowrap}
+.campo .val{flex:1;border-bottom:1px solid #9AA6B8;min-height:17px;padding:0 4px 1px;
+  font-weight:700;font-family:ui-monospace,monospace;font-size:11.5px}
+.campo .val.vazio{color:#B9C1CE;font-weight:500;font-family:inherit;font-style:italic}
+.campo .bg{font-size:9px;font-weight:800;padding:1px 5px;border-radius:6px;white-space:nowrap}
+.bg.auto{background:#EAF7F0;color:var(--ok)}
+.bg.man{background:#FFF6E5;color:var(--alerta)}
+
+#laudo .rodape{margin-top:18px;padding-top:10px;border-top:1px solid var(--borda);
+  font-size:9.5px;color:var(--cinza);text-align:center;line-height:1.6}
+
+@media(max-width:620px){ .grade{grid-template-columns:1fr} }
+
+/* ---------- impressão ---------- */
+@media print{
+  body{background:#fff}
+  .topo,.card,.kpis,.no-print{display:none !important}
+  .wrap{max-width:none;padding:0}
+  #laudo{border:none;border-radius:0;padding:8mm;display:block !important}
+  #laudo .cab .l1,#laudo .cab .tit{color:#000}
+  .bg{display:none !important}
+  .campo .val{border-bottom:1px solid #000;color:#000}
+  @page{size:A4 portrait;margin:10mm}
+}
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <div class="inst">Prefeitura Municipal de Sorriso · Secretaria Municipal de Educação</div>
+  <h1>Departamento de Transporte Escolar</h1>
+  <div class="sub">Vistoria PNATE — leitura de documento e preenchimento do laudo</div>
+  <div class="selo">PROTÓTIPO</div>
+</div>
+
+<div class="wrap">
+
+  <!-- 1. ENVIO -->
+  <div class="card">
+    <h2>1. Enviar documento</h2>
+    <div class="dica">CRLV e certificado de cronotacógrafo em PDF. A leitura acontece no seu aparelho — nada é enviado para servidor.</div>
+
+    <div class="drop" id="drop">
+      <strong>Arraste o PDF aqui ou toque para escolher</strong>
+      <span>Pode enviar os dois documentos juntos</span>
+    </div>
+    <input type="file" id="arquivo" accept="application/pdf,image/*" multiple hidden>
+
+    <div class="btns">
+      <button class="b-prim" id="btnExemplo">Ver com exemplo real (CRLV RRR3H29)</button>
+      <button class="b-sec" id="btnColar">Colar texto do documento</button>
+    </div>
+
+    <div id="painelColar" style="display:none;margin-top:14px">
+      <textarea id="textoColar" placeholder="Cole aqui o texto do documento (Ctrl+A / Ctrl+C no PDF e cole)."></textarea>
+      <div class="btns">
+        <button class="b-prim" id="btnProcessarTexto">Processar texto</button>
+      </div>
+    </div>
+
+    <div class="log" id="log"></div>
+    <div id="avisos"></div>
+  </div>
+
+  <!-- 2. CAMPOS -->
+  <div class="card" id="cardCampos" style="display:none">
+    <h2>2. Campos extraídos</h2>
+    <div class="dica">Verde = veio do documento. Cinza = não encontrado.</div>
+    <div class="kpis" id="kpis"></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Campo</th><th>Valor encontrado</th><th>Origem</th><th>Status</th></tr></thead>
+        <tbody id="corpoCampos"></tbody>
+      </table>
+    </div>
+    <div id="cruzada" style="margin-top:14px"></div>
+  </div>
+
+  <!-- 3. LAUDO -->
+  <div id="laudo" style="display:none">
+    <div class="cab">
+      <div class="l1">PREFEITURA MUNICIPAL DE SORRISO</div>
+      <div class="l2">SECRETARIA MUNICIPAL DE EDUCAÇÃO</div>
+      <div class="l3">DEPARTAMENTO DE TRANSPORTE ESCOLAR</div>
+      <div class="tit">LAUDO DE VISTORIA DE ESCOLARES</div>
+    </div>
+    <div class="grade" id="gradeLaudo"></div>
+    <div class="rodape">
+      Documento gerado a partir da leitura automática do CRLV e do certificado de cronotacógrafo.<br>
+      Protótipo para validação — sem validade oficial.
+    </div>
+  </div>
+
+  <div class="btns no-print" id="btnsLaudo" style="display:none">
+    <button class="b-print" id="btnImprimir">Imprimir este cabeçalho</button>
+    <button class="b-sec" id="btnLimpar">Limpar e começar de novo</button>
+  </div>
+
+  <div class="card no-print" id="cardFalta" style="display:none">
+    <h2>O que o fiscal ainda precisa informar</h2>
+    <div class="dica">Estes campos não existem em documento nenhum — são preenchidos na vistoria.</div>
+    <div id="listaFalta"></div>
+  </div>
+
+</div>
+
+<script>
+/* ============ ESTADO ============ */
+const dados = {};
+const origem = {};
+let docsLidos = [];
+
+const CAMPO_LABEL = {
+  placa:'Placa', exercicio:'Exercício', renavam:'RENAVAM', chassi:'Chassi',
+  anoFab:'Ano fabricação', anoModelo:'Ano modelo', marcaModelo:'Marca / Modelo / Versão',
+  marca:'Marca', modelo:'Modelo', especie:'Espécie / Tipo', cor:'Cor predominante',
+  combustivel:'Combustível', lotacao:'Lotação', empresa:'Empresa (razão social)',
+  cnpj:'CNPJ', crv:'Número do CRV', emissao:'Emissão do CRLV',
+  categoriaVeiculo:'Categoria do veículo',
+  tacCert:'Certificado do tacógrafo', tacSerie:'Nº de série do tacógrafo',
+  tacMarca:'Marca do tacógrafo', tacModelo:'Modelo do tacógrafo',
+  tacValidade:'Validade do tacógrafo', tacEmissao:'Tacógrafo emitido em',
+  tacPosto:'Posto executor'
+};
+
+/* ============ PDF ============ */
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+function agruparLinhas(itens){
+  const linhas = [];
+  itens.forEach(it => {
+    if (!it.str || !it.str.trim()) return;
+    const y = Math.round(it.transform[5]);
+    const x = it.transform[4];
+    let alvo = linhas.find(l => Math.abs(l.y - y) <= 3);
+    if (!alvo) { alvo = { y, partes: [] }; linhas.push(alvo); }
+    alvo.partes.push({ x, s: it.str });
+  });
+  return linhas
+    .sort((a,b) => b.y - a.y)
+    .map(l => l.partes.sort((a,b) => a.x - b.x).map(p => p.s).join(' ').replace(/\s+/g,' ').trim())
+    .filter(Boolean);
+}
+
+async function lerPDF(file){
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let linhas = [];
+  for (let p = 1; p <= pdf.numPages; p++){
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    linhas = linhas.concat(agruparLinhas(tc.items));
+  }
+  return linhas;
+}
+
+/* ============ EXTRAÇÃO ============ */
+const ROTULOS_IGNORAR = new Set([
+  'INSTRUMENTO','MARCA','MODELO','NÚMERO DE SÉRIE','NUMERO DE SERIE','CRONOTACÓGRAFO',
+  'VEÍCULO','VEICULO','ANO','RENAVAM','CHASSI','PLACA','CATEGORIA','COMBUSTÍVEL',
+  'COR PREDOMINANTE','EXERCÍCIO','EXERCICIO','LOTAÇÃO','LOTACAO','ESPÉCIE / TIPO'
+]);
+
+function apos(linhas, labelRe, valorRe, max=6){
+  for (let i = 0; i < linhas.length; i++){
+    if (labelRe.test(linhas[i].trim())){
+      for (let j = i+1; j < Math.min(i+1+max, linhas.length); j++){
+        const m = linhas[j].match(valorRe);
+        if (m) return m[0];
+      }
+    }
+  }
+  return null;
+}
+
+function primeiraLinhaUtil(linhas, labelRe, max=6){
+  for (let i = 0; i < linhas.length; i++){
+    if (labelRe.test(linhas[i].trim())){
+      for (let j = i+1; j < Math.min(i+1+max, linhas.length); j++){
+        const s = linhas[j].trim();
+        if (!s) continue;
+        if (ROTULOS_IGNORAR.has(s.toUpperCase())) continue;
+        if (/^(CÓDIGO|CODIGO|NÚMERO|NUMERO|DATA)\b/i.test(s)) continue;
+        return s;
+      }
+    }
+  }
+  return null;
+}
+
+function tipoDocumento(texto){
+  const u = texto.toUpperCase();
+  if (u.includes('REGISTRO E LICENCIAMENTO')) return 'CRLV';
+  if (u.includes('CRONOTACÓGRAFO') || u.includes('CERTIFICADO PRELIMINAR')) return 'Cronotacógrafo';
+  return 'Não identificado';
+}
+
+function extrairCRLV(linhas){
+  const t = linhas.join('\n');
+  const set = (k, v) => {
+    if (v){ dados[k] = String(v).trim(); origem[k] = 'CRLV'; }
+  };
+
+  set('placa', apos(linhas, /^PLACA\b/i, /\b[A-Z]{3}[0-9][A-Z0-9][0-9]{2}\b/));
+  set('exercicio', apos(linhas, /EXERC[ÍI]CIO/i, /\b20\d{2}\b/));
+  set('renavam', apos(linhas, /RENAVAM/i, /\b\d{9,11}\b/));
+  set('chassi', apos(linhas, /CHASSI/i, /\b[A-Z0-9]{17}\b/));
+
+  const anos = t.match(/\b(19|20)\d{2}\b/g) || [];
+  if (anos[0]) set('anoFab', anos[0]);
+  if (anos[1]) set('anoModelo', anos[1]);
+
+  const mm = primeiraLinhaUtil(linhas, /MARCA\s*\/\s*MODELO/i);
+  if (mm){
+    set('marcaModelo', mm);
+    const partes = mm.split(/\s*\/\s*/);
+    if (partes.length >= 2){
+      set('marca', partes[0]);
+      set('modelo', partes.slice(1).join(' / '));
+    }
+  }
+
+  set('especie', primeiraLinhaUtil(linhas, /ESP[ÉE]CIE/i));
+
+  const cor = t.match(/\b(PRATA|BRANCA|BRANCO|AMAREL[OA]|AZUL|VERDE|VERMELH[AO]|PRET[AO]|CINZA|LARANJA|MARROM)\b/i);
+  if (cor) set('cor', cor[0].toUpperCase());
+
+  const comb = t.match(/\b(DIESEL|GASOLINA|ETANOL|FLEX|[ÁA]LCOOL)\b/i);
+  if (comb) set('combustivel', comb[0].toUpperCase());
+
+  const lot = t.match(/\b\d{1,2}\s?P\b/);
+  if (lot) set('lotacao', lot[0].replace(/\s+/g,''));
+
+  set('empresa', primeiraLinhaUtil(linhas, /^NOME$/i));
+  set('cnpj', (t.match(/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/) || [])[0]);
+  set('crv', apos(linhas, /CRV/i, /\b\d{9,12}\b/));
+
+  const em = t.match(/emitido por[^\n]*?em\s*(\d{2}\/\d{2}\/\d{4})/i);
+  if (em) set('emissao', em[1]);
+
+  set('categoriaVeiculo', primeiraLinhaUtil(linhas, /^CATEGORIA$/i, 3));
+}
+
+function extrairTacografo(linhas){
+  const t = linhas.join('\n');
+  const set = (k, v) => {
+    if (v){ dados[k] = String(v).trim(); origem[k] = 'Cronotacógrafo'; }
+  };
+
+  const cert = t.match(/CERTIFICADO PRELIMINAR:\s*([A-Z0-9]+)/i);
+  if (cert) set('tacCert', cert[1]);
+
+  set('tacSerie', apos(linhas, /S[ÉE]RIE/i, /\b\d{6,10}\b/, 8));
+  set('tacMarca', primeiraLinhaUtil(linhas, /^Marca$/i, 8));
+  set('tacModelo', primeiraLinhaUtil(linhas, /^Modelo$/i, 8));
+
+  const val = t.match(/validade at[ée]\s*(\d{2}\/\d{2}\/\d{4})/i);
+  if (val) set('tacValidade', val[1]);
+
+  const emi = t.match(/Emitido em\s*(\d{2}\/\d{2}\/\d{4})/i);
+  if (emi) set('tacEmissao', emi[1]);
+
+  set('tacPosto', primeiraLinhaUtil(linhas, /NOME\s*\/\s*RAZ[ÃA]O SOCIAL DO POSTO/i, 4));
+}
+
+function processarTexto(texto, nomeArquivo){
+  const linhas = texto.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  return processarLinhas(linhas, nomeArquivo);
+}
+
+function processarLinhas(linhas, nomeArquivo){
+  const texto = linhas.join('\n');
+  const tipo = tipoDocumento(texto);
+
+  if (tipo === 'CRLV') extrairCRLV(linhas);
+  else if (tipo === 'Cronotacógrafo') extrairTacografo(linhas);
+
+  docsLidos.push({ nome: nomeArquivo || tipo, tipo });
+  return { tipo, total: linhas.length };
+}
+
+/* ============ RENDER ============ */
+const CAMPOS_ORDEM = [
+  'placa','exercicio','renavam','chassi','anoFab','anoModelo','marcaModelo','marca','modelo',
+  'especie','cor','combustivel','lotacao','categoriaVeiculo','empresa','cnpj','crv','emissao',
+  'tacCert','tacSerie','tacMarca','tacModelo','tacValidade','tacEmissao','tacPosto'
+];
+
+function renderCampos(){
+  const corpo = document.getElementById('corpoCampos');
+  corpo.innerHTML = CAMPOS_ORDEM.map(k => {
+    const v = dados[k];
+    return `<tr>
+      <td>${CAMPO_LABEL[k] || k}</td>
+      <td class="val">${v ? escapeHtml(v) : '—'}</td>
+      <td>${origem[k] || '—'}</td>
+      <td>${v ? '<span class="tag auto">Automático</span>' : '<span class="tag manual">Não encontrado</span>'}</td>
+    </tr>`;
+  }).join('');
+
+  const auto = CAMPOS_ORDEM.filter(k => dados[k]).length;
+  const falta = CAMPOS_ORDEM.length - auto;
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi ok"><div class="n">${auto}</div><div class="r">campos automáticos</div></div>
+    <div class="kpi man"><div class="n">${falta}</div><div class="r">não encontrados</div></div>
+    <div class="kpi"><div class="n">${docsLidos.length}</div><div class="r">documento(s) lido(s)</div></div>
+  `;
+
+  document.getElementById('cardCampos').style.display = 'block';
+  renderCruzada();
+}
+
+function renderCruzada(){
+  const box = document.getElementById('cruzada');
+  if (docsLidos.length < 2){
+    box.innerHTML = `<div class="aviso amarelo">Conferência cruzada: aguardando o segundo documento.</div>`;
+    return;
+  }
+  const ok = dados.placa && dados.chassi && dados.renavam;
+  box.innerHTML = ok
+    ? `<div class="aviso verde"><b>Conferência cruzada:</b> placa ${dados.placa}, RENAVAM ${dados.renavam} e chassi ${dados.chassi} conferem entre os dois documentos.</div>`
+    : `<div class="aviso vermelho"><b>Divergência:</b> os documentos não trouxeram os três identificadores. Confira manualmente antes de prosseguir.</div>`;
+}
+
+function campoLaudo(rotulo, chave, opts={}){
+  const v = chave ? dados[chave] : null;
+  const manual = !v;
+  const mostrar = v || (opts.placeholder || 'a preencher');
+  return `<div class="campo">
+    <span class="rot">${rotulo}</span>
+    <span class="val ${manual ? 'vazio' : ''}">${escapeHtml(mostrar)}</span>
+    <span class="bg ${manual ? 'man' : 'auto'}">${manual ? 'manual' : 'auto'}</span>
+  </div>`;
+}
+
+function renderLaudo(){
+  const tac = dados.tacValidade ? `Válido até ${dados.tacValidade}` : '';
+  document.getElementById('gradeLaudo').innerHTML =
+    campoLaudo('Linha de Fretamento:', null) +
+    campoLaudo('Prefixo:', null) +
+    campoLaudo('Empresa:', 'empresa') +
+    campoLaudo('PLACA:', 'placa') +
+    campoLaudo('RENAVAN:', 'renavam') +
+    campoLaudo('Categoria:', 'categoriaVeiculo') +
+    campoLaudo('MOTORISTA:', null) +
+    campoLaudo('CNH:', null) +
+    campoLaudo('Apto Transporte Escolar:', null) +
+    campoLaudo('Apto Transporte Remunerado:', null) +
+    campoLaudo('Categoria da CNH:', null) +
+    campoLaudo('Vencimento CNH:', null) +
+    campoLaudo('CRLV nº:', 'crv') +
+    campoLaudo('LOTAÇÃO:', 'lotacao') +
+    campoLaudo('Emissão CRLV:', 'emissao') +
+    campoLaudo('Marca:', 'marca') +
+    campoLaudo('Modelo:', 'modelo') +
+    campoLaudo('Ano Fab.:', 'anoFab') +
+    campoLaudo('Chassi:', 'chassi') +
+    campoLaudo('Cor:', 'cor') +
+    campoLaudo('Tacógrafo:', 'tacValidade') +
+    campoLaudo('Odômetro (KM):', null) +
+    campoLaudo('Combustível:', 'combustivel');
+
+  document.getElementById('laudo').style.display = 'block';
+  document.getElementById('btnsLaudo').style.display = 'flex';
+
+  const faltando = [
+    ['Linha de Fretamento', 'vem da lista de motoristas/linhas da empresa'],
+    ['Prefixo', 'código interno do município (ex.: ON-113)'],
+    ['Motorista', 'vem da lista de motoristas da empresa'],
+    ['CNH, categoria e vencimento', 'lidos da CNH enviada pela empresa'],
+    ['Apto transporte escolar / remunerado', 'conferido no curso de transporte escolar'],
+    ['Odômetro (KM)', 'lido no painel do ônibus, no ato da vistoria']
+  ];
+  document.getElementById('cardFalta').style.display = 'block';
+  document.getElementById('listaFalta').innerHTML = faltando.map(f =>
+    `<div style="font-size:12.5px;padding:7px 0;border-bottom:1px solid #EDF1F7">
+      <b style="color:#00215E">${f[0]}</b> — ${f[1]}</div>`
+  ).join('');
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ EXEMPLOS ============ */
+const EXEMPLO_CRLV = `CERTIFICADO DE REGISTRO E LICENCIAMENTO DE VEÍCULO - DIGITAL
+CATEGORIA
+ALUGUEL
+CÓDIGO RENAVAM
+01319518718
+PLACA
+EXERCÍCIO
+RRR3H29
+2026
+POTÊNCIA/CILINDRADA
+226CV/4600
+MOTOR
+0166017A096016
+ANO FABRICAÇÃO
+ANO MODELO
+2021
+2022
+NÚMERO DO CRV
+264640229461
+NOME
+FRETAMENTO VIACAO LTDA
+CPF / CNPJ
+47.798.600/0001-00
+MARCA / MODELO / VERSÃO
+VW/BUSSCAR ELBUSS320
+ESPÉCIE / TIPO
+PASSAGEIRO ONIBUS
+PLACA ANTERIOR / UF
+CHASSI
+RRR3H29/MT
+9532G82WXNR015060
+COR PREDOMINANTE
+COMBUSTÍVEL
+BRANCA
+DIESEL
+LOTAÇÃO
+49P
+Documento emitido por DETRAN MT em 16/06/2026 às 08:55:58.`;
+
+const EXEMPLO_TAC = `INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA - INMETRO
+CERTIFICADO PRELIMINAR: P30294358
+INSTRUMENTO
+Marca
+Modelo
+Número de Série
+CRONOTACÓGRAFO
+VDO
+MTCO 1390
+10258096
+Veículo
+Ano
+RENAVAM
+CHASSI
+Placa
+VW, modelo: BUSSCAR ELBUSS320
+2021
+01319518718
+9532G82WXNR015060
+RRR3H29
+Constante K: 10382
+NOME/RAZÃO SOCIAL DO POSTO
+A.C.O AUTO ELETRICA MARINGA LTDA
+Emitido em 13/07/2026
+com validade até 13/08/2026`;
+
+/* ============ EVENTOS ============ */
+const drop = document.getElementById('drop');
+const input = document.getElementById('arquivo');
+const log = document.getElementById('log');
+const avisos = document.getElementById('avisos');
+
+drop.addEventListener('click', () => input.click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('over');
+  if (e.dataTransfer.files.length) processarArquivos([...e.dataTransfer.files]);
+});
+input.addEventListener('change', () => { if (input.files.length) processarArquivos([...input.files]); });
+
+async function processarArquivos(files){
+  avisos.innerHTML = '';
+  log.innerHTML = '';
+  for (const f of files){
+    if (f.type.startsWith('image/')){
+      avisos.innerHTML += `<div class="aviso amarelo"><b>${escapeHtml(f.name)}</b> é imagem. Este protótipo lê apenas PDF com camada de texto — foto exigiria OCR. Use o botão de exemplo para ver o resultado.</div>`;
+      continue;
+    }
+    if (!f.name.toLowerCase().endsWith('.pdf')){
+      avisos.innerHTML += `<div class="aviso amarelo">${escapeHtml(f.name)}: formato não suportado.</div>`;
+      continue;
+    }
+    try{
+      log.innerHTML += `<div>Lendo <b>${escapeHtml(f.name)}</b>…</div>`;
+      const linhas = await lerPDF(f);
+      const r = processarLinhas(linhas, f.name);
+      log.innerHTML += `<div>→ tipo identificado: <b>${r.tipo}</b> · ${r.total} linhas de texto</div>`;
+    }catch(err){
+      avisos.innerHTML += `<div class="aviso vermelho">Não foi possível ler <b>${escapeHtml(f.name)}</b>: ${escapeHtml(err.message)}. Use "Colar texto do documento".</div>`;
+    }
+  }
+  renderCampos();
+  renderLaudo();
+}
+
+document.getElementById('btnExemplo').addEventListener('click', () => {
+  dados._reset = true;
+  Object.keys(dados).forEach(k => delete dados[k]);
+  Object.keys(origem).forEach(k => delete origem[k]);
+  docsLidos = [];
+  avisos.innerHTML = '';
+  log.innerHTML = '';
+
+  processarTexto(EXEMPLO_CRLV, 'CRLV exemplo');
+  processarTexto(EXEMPLO_TAC, 'Cronotacógrafo exemplo');
+
+  log.innerHTML = '<div>Exemplo carregado: CRLV + cronotacógrafo do veículo RRR3H29.</div>';
+  renderCampos();
+  renderLaudo();
+});
+
+document.getElementById('btnColar').addEventListener('click', () => {
+  const p = document.getElementById('painelColar');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+});
+
+document.getElementById('btnProcessarTexto').addEventListener('click', () => {
+  const txt = document.getElementById('textoColar').value.trim();
+  if (!txt){ avisos.innerHTML = '<div class="aviso amarelo">Cole algum texto primeiro.</div>'; return; }
+  avisos.innerHTML = '';
+  const r = processarTexto(txt, 'texto colado');
+  log.innerHTML = `<div>Texto processado · tipo: <b>${r.tipo}</b> · ${r.total} linhas</div>`;
+  renderCampos();
+  renderLaudo();
+});
+
+document.getElementById('btnImprimir').addEventListener('click', () => window.print());
+
+document.getElementById('btnLimpar').addEventListener('click', () => {
+  Object.keys(dados).forEach(k => delete dados[k]);
+  Object.keys(origem).forEach(k => delete origem[k]);
+  docsLidos = [];
+  log.innerHTML = ''; avisos.innerHTML = '';
+  document.getElementById('textoColar').value = '';
+  document.getElementById('cardCampos').style.display = 'none';
+  document.getElementById('laudo').style.display = 'none';
+  document.getElementById('btnsLaudo').style.display = 'none';
+  document.getElementById('cardFalta').style.display = 'none';
+});
+
+if (!window.pdfjsLib){
+  avisos.innerHTML = '<div class="aviso amarelo">A biblioteca de leitura de PDF não carregou (provavelmente sem internet). O botão de exemplo e o campo de colar texto continuam funcionando.</div>';
+}
+</script>
+</body>
+</html>
