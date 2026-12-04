@@ -2,109 +2,143 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vistoria PNATE — Leitura de documento</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vistoria PNATE — Sorriso/MT</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{
-  --azul:#003087; --azul-esc:#00215E; --azul-claro:#E6EBF5;
-  --ok:#1B7F4B; --alerta:#B26A00; --erro:#B3261E; --cinza:#5F6570;
-  --borda:#D5DCE8; --fundo:#F4F6FA;
+  --azul:#003087; --azul-esc:#00215E; --celeste:#0B9DF8; --amarelo:#FFC809;
+  --grafite:#1F2937; --cinza:#5F6570; --borda:#D5DCE8; --fundo:#F4F6FA;
+  --ok:#1B7F4B; --ambar:#B26A00; --erro:#B3261E;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Montserrat',system-ui,sans-serif;background:var(--fundo);color:#12161F;line-height:1.5}
+body{font-family:'Montserrat',system-ui,sans-serif;background:var(--fundo);color:var(--grafite);line-height:1.5;-webkit-text-size-adjust:100%}
 
-/* ---------- topo ---------- */
-.topo{background:var(--azul);color:#fff;padding:18px 16px}
-.topo .inst{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
-.topo h1{font-size:20px;font-weight:800;margin-top:4px}
-.topo .sub{font-size:12px;opacity:.9;margin-top:2px}
-.selo{display:inline-block;background:#fff;color:var(--azul);font-size:10px;font-weight:800;
-  letter-spacing:.08em;padding:3px 8px;border-radius:999px;margin-top:8px}
+/* topo */
+.topo{background:#fff;border-bottom:3px solid var(--azul);padding:10px 14px;display:flex;align-items:center;gap:12px}
+.topo img{height:48px;width:auto;display:block}
+.topo .fallback{display:none;font-weight:800;color:var(--azul);font-size:13px;letter-spacing:.04em}
+.topo .inst{font-size:10px;color:var(--cinza);line-height:1.35}
+.topo .inst b{display:block;color:var(--azul);font-size:11px;font-weight:800}
+.faixa{background:var(--azul);color:#fff;padding:12px 14px}
+.faixa h1{font-size:18px;font-weight:800;letter-spacing:.02em}
+.faixa p{font-size:11px;opacity:.9}
 
-.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 60px}
+/* abas */
+.abas{display:flex;background:#fff;border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:20}
+.abas button{flex:1;background:none;border:none;border-bottom:3px solid transparent;padding:12px 6px;
+  font-family:inherit;font-size:12px;font-weight:700;color:var(--cinza);cursor:pointer;min-height:48px}
+.abas button.on{color:var(--azul);border-bottom-color:var(--azul)}
+.abas button:disabled{opacity:.4}
 
-/* ---------- cartões ---------- */
-.card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:18px;margin-bottom:18px}
-.card h2{font-size:15px;font-weight:800;color:var(--azul);margin-bottom:4px}
-.card .dica{font-size:12px;color:var(--cinza);margin-bottom:14px}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 12px 90px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:14px;font-weight:800;color:var(--azul);margin-bottom:2px}
+.card .dica{font-size:11.5px;color:var(--cinza);margin-bottom:12px}
 
-/* ---------- upload ---------- */
-.drop{border:2px dashed var(--borda);border-radius:12px;padding:28px 16px;text-align:center;
-  cursor:pointer;transition:.15s;background:#FAFBFD}
-.drop:hover,.drop.over{border-color:var(--azul);background:var(--azul-claro)}
-.drop strong{display:block;color:var(--azul);font-size:14px;margin-bottom:4px}
-.drop span{font-size:12px;color:var(--cinza)}
+.drop{border:2px dashed var(--celeste);border-radius:12px;padding:24px 14px;text-align:center;cursor:pointer;background:#FAFBFD}
+.drop strong{display:block;color:var(--azul);font-size:13.5px;margin-bottom:3px}
+.drop span{font-size:11.5px;color:var(--cinza)}
 
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-button{font-family:inherit;font-size:13px;font-weight:700;border-radius:10px;border:1px solid transparent;
-  padding:12px 16px;cursor:pointer;min-height:46px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font-family:inherit;font-size:12.5px;font-weight:700;border-radius:10px;border:1px solid transparent;
+  padding:11px 15px;cursor:pointer;min-height:44px}
 .b-prim{background:var(--azul);color:#fff}
 .b-sec{background:#fff;color:var(--azul);border-color:var(--borda)}
-.b-print{background:var(--ok);color:#fff}
-button:disabled{opacity:.5;cursor:not-allowed}
+.b-am{background:var(--amarelo);color:var(--azul-esc)}
+.b-ok{background:var(--ok);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
 
-/* ---------- status ---------- */
-.log{font-size:12px;color:var(--cinza);margin-top:12px;line-height:1.7}
-.log b{color:var(--azul)}
-.aviso{border-radius:10px;padding:12px 14px;font-size:12.5px;margin-top:12px;line-height:1.6}
-.aviso.amarelo{background:#FFF6E5;border:1px solid #F0D49A;color:#7A4A00}
-.aviso.verde{background:#EAF7F0;border:1px solid #A8DCC0;color:#0F5A34}
-.aviso.vermelho{background:#FDECEA;border:1px solid #F3BFC0;color:#8A1A15}
+.log{font-size:11.5px;color:var(--cinza);margin-top:10px}
+.aviso{border-radius:10px;padding:11px 13px;font-size:12px;margin-top:10px}
+.aviso.am{background:#FFF6E5;border:1px solid #F0D49A;color:#7A4A00}
+.aviso.vd{background:#EAF7F0;border:1px solid #A8DCC0;color:#0F5A34}
+.aviso.vm{background:#FDECEA;border:1px solid #F3BFC0;color:#8A1A15}
 
-/* ---------- contadores ---------- */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:14px;border-top:4px solid var(--azul)}
-.kpi.ok{border-top-color:var(--ok)} .kpi.man{border-top-color:var(--alerta)}
-.kpi .n{font-size:24px;font-weight:800;color:var(--azul-esc)}
-.kpi .r{font-size:11px;color:var(--cinza);font-weight:600}
-
-/* ---------- tabela ---------- */
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th{background:var(--azul-claro);color:var(--azul-esc);text-align:left;font-size:10.5px;
-  text-transform:uppercase;letter-spacing:.06em;padding:9px 10px}
-td{padding:9px 10px;border-bottom:1px solid #EDF1F7;vertical-align:top}
-td.val{font-weight:700;font-family:ui-monospace,monospace;font-size:12.5px}
-.tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#E6EBF5;color:var(--azul-esc);text-align:left;font-size:10px;text-transform:uppercase;
+  letter-spacing:.05em;padding:8px}
+td{padding:8px;border-bottom:1px solid #EDF1F7}
+td.val{font-weight:700;font-family:ui-monospace,monospace}
+.tag{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}
 .tag.auto{background:#EAF7F0;color:var(--ok)}
-.tag.manual{background:#FFF6E5;color:var(--alerta)}
+.tag.man{background:#FFF6E5;color:var(--ambar)}
 
-textarea{width:100%;min-height:130px;border:1px solid var(--borda);border-radius:10px;padding:12px;
-  font-family:ui-monospace,monospace;font-size:12px;resize:vertical}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:12px;border-top:4px solid var(--azul)}
+.kpi.ok{border-top-color:var(--ok)} .kpi.man{border-top-color:var(--ambar)}
+.kpi .n{font-size:22px;font-weight:800;color:var(--azul-esc)}
+.kpi .r{font-size:10.5px;color:var(--cinza);font-weight:600}
 
-/* ---------- LAUDO ---------- */
-#laudo{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:22px}
-#laudo .cab{text-align:center;border-bottom:2px solid var(--azul);padding-bottom:12px;margin-bottom:16px}
-#laudo .cab .l1{font-size:13px;font-weight:800;color:var(--azul);letter-spacing:.04em}
-#laudo .cab .l2{font-size:11px;font-weight:700;color:var(--azul-esc)}
-#laudo .cab .l3{font-size:11px;color:var(--cinza)}
-#laudo .cab .tit{font-size:15px;font-weight:800;color:var(--azul-esc);margin-top:10px;letter-spacing:.05em}
+textarea{width:100%;min-height:110px;border:1px solid var(--borda);border-radius:10px;padding:10px;
+  font-family:ui-monospace,monospace;font-size:11.5px}
+input[type=text],input[type=number],input[type=date],select{width:100%;border:1px solid var(--borda);
+  border-radius=10px;border-radius:9px;padding:10px;font-family:inherit;font-size:13px;background:#fff}
 
-.grade{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
-.campo{display:flex;align-items:baseline;gap:6px;font-size:12px;padding:5px 0;border-bottom:1px dotted #DDE3EC}
-.campo .rot{font-weight:700;color:#2A3140;white-space:nowrap}
-.campo .val{flex:1;border-bottom:1px solid #9AA6B8;min-height:17px;padding:0 4px 1px;
-  font-weight:700;font-family:ui-monospace,monospace;font-size:11.5px}
-.campo .val.vazio{color:#B9C1CE;font-weight:500;font-family:inherit;font-style:italic}
-.campo .bg{font-size:9px;font-weight:800;padding:1px 5px;border-radius:6px;white-space:nowrap}
-.bg.auto{background:#EAF7F0;color:var(--ok)}
-.bg.man{background:#FFF6E5;color:var(--alerta)}
+/* ficha */
+.cab-veic{background:var(--azul);color:#fff;border-radius:12px;padding:12px 14px;display:flex;
+  justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.cab-veic .pl{font-size:20px;font-weight:800;letter-spacing:.04em}
+.cab-veic .li{font-size:11.5px;text-align:right;opacity:.95}
 
-#laudo .rodape{margin-top:18px;padding-top:10px;border-top:1px solid var(--borda);
-  font-size:9.5px;color:var(--cinza);text-align:center;line-height:1.6}
+.bloco{border:1px solid var(--borda);border-radius:12px;padding:12px;margin-bottom:12px}
+.bloco.somente{background:#F7F9FC}
+.bloco h3{font-size:12px;font-weight:800;color:var(--azul);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.linha-campo{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px dotted #E3E8F0}
+.linha-campo:last-child{border-bottom:none}
+.linha-campo .k{color:var(--cinza);font-weight:600}
+.linha-campo .v{font-weight:700;font-family:ui-monospace,monospace;text-align:right;word-break:break-all}
 
-@media(max-width:620px){ .grade{grid-template-columns:1fr} }
+.man-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.man-grid label{font-size:11px;font-weight:700;color:var(--ambar);display:block;margin-bottom:3px}
 
-/* ---------- impressão ---------- */
+.check{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{border:1px solid var(--borda);border-radius:10px;padding:8px;background:#fff}
+.item.on{border-color:var(--azul);background:#EEF4FE}
+.item .nome{font-size:11.5px;font-weight:600;margin-bottom:6px;min-height:30px}
+.item .ops{display:flex;gap:4px}
+.item .ops button{flex:1;font-size:10px;padding:8px 2px;min-height:38px;border-radius:8px;
+  background:#fff;border:1px solid var(--borda);color:var(--cinza)}
+.item .ops button.s.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.item .ops button.i.on{background:var(--ambar);color:#fff;border-color:var(--ambar)}
+.item .ops button.f.on{background:var(--erro);color:#fff;border-color:var(--erro)}
+.item .foto{margin-top:6px;font-size:10px}
+.item .foto img{max-width:100%;border-radius:6px;display:block}
+.item input.obs{font-size:11px;padding:6px;margin-top:5px;border-radius:7px}
+
+.rodape-fixo{position:fixed;left:0;right:0;bottom:0;background:var(--azul);color:#fff;
+  padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:30}
+.rodape-fixo .res{font-size:11.5px;font-weight:600}
+
+/* assinatura */
+.assin{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:14px;margin-bottom:12px}
+.assin canvas{width:100%;height:150px;border:1px dashed var(--borda);border-radius:10px;background:#fff;touch-action:none}
+.assin .quem{font-size:12.5px;font-weight:800;color:var(--azul);margin-bottom:6px}
+
+/* laudo */
+#laudo{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:20px}
+#laudo .cab{text-align:center;border-bottom:2px solid var(--azul);padding-bottom:10px;margin-bottom:14px}
+#laudo .cab .l1{font-size:12.5px;font-weight:800;color:var(--azul)}
+#laudo .cab .l2,#laudo .cab .l3{font-size:10.5px;color:var(--azul-esc)}
+#laudo .cab .tit{font-size:14px;font-weight:800;color:var(--azul-esc);margin-top:8px;letter-spacing:.05em}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.campo{display:flex;gap:5px;font-size:11px;padding:4px 0;border-bottom:1px dotted #DDE3EC;align-items:baseline}
+.campo .rot{font-weight:700;white-space:nowrap}
+.campo .v{flex:1;border-bottom:1px solid #9AA6B8;font-family:ui-monospace,monospace;font-size:10.5px;font-weight:700}
+#laudo table{margin-top:12px}
+#laudo .rod{margin-top:14px;padding-top:8px;border-top:1px solid var(--borda);font-size:9px;color:var(--cinza);text-align:center}
+
+@media(max-width:640px){
+  .check,.man-grid,.grade{grid-template-columns:1fr}
+  .topo img{height:38px}
+}
 @media print{
   body{background:#fff}
-  .topo,.card,.kpis,.no-print{display:none !important}
+  .topo,.faixa,.abas,.card,.rodape-fixo,.no-print{display:none!important}
   .wrap{max-width:none;padding:0}
-  #laudo{border:none;border-radius:0;padding:8mm;display:block !important}
-  #laudo .cab .l1,#laudo .cab .tit{color:#000}
-  .bg{display:none !important}
-  .campo .val{border-bottom:1px solid #000;color:#000}
+  #laudo{border:none;display:block!important;padding:6mm}
+  .tag{display:none!important}
   @page{size:A4 portrait;margin:10mm}
 }
 </style>
@@ -112,148 +146,247 @@ textarea{width:100%;min-height:130px;border:1px solid var(--borda);border-radius
 <body>
 
 <div class="topo">
-  <div class="inst">Prefeitura Municipal de Sorriso · Secretaria Municipal de Educação</div>
-  <h1>Departamento de Transporte Escolar</h1>
-  <div class="sub">Vistoria PNATE — leitura de documento e preenchimento do laudo</div>
-  <div class="selo">PROTÓTIPO</div>
+  <img id="logo" src="./logo.png" alt="Prefeitura Municipal de Sorriso">
+  <div class="fallback" id="logoFallback">PREFEITURA MUNICIPAL<br>DE SORRISO</div>
+  <div class="inst"><b>Departamento de Transporte Escolar</b>Secretaria Municipal de Educação · Sorriso/MT</div>
 </div>
+
+<div class="faixa">
+  <h1>Vistoria PNATE</h1>
+  <p>Leitura de documento · ficha de vistoria · laudo</p>
+</div>
+
+<nav class="abas">
+  <button data-t="doc" class="on">1. Documento</button>
+  <button data-t="cam">2. Conferência</button>
+  <button data-t="fic">3. Ficha</button>
+  <button data-t="fec">4. Laudo</button>
+</nav>
 
 <div class="wrap">
 
-  <!-- 1. ENVIO -->
+<!-- ============ ABA 1 ============ -->
+<section id="aba-doc">
   <div class="card">
-    <h2>1. Enviar documento</h2>
-    <div class="dica">CRLV e certificado de cronotacógrafo em PDF. A leitura acontece no seu aparelho — nada é enviado para servidor.</div>
-
+    <h2>Enviar documento</h2>
+    <div class="dica">CRLV e cronotacógrafo em PDF. A leitura acontece no aparelho — nada é enviado para servidor.</div>
     <div class="drop" id="drop">
       <strong>Arraste o PDF aqui ou toque para escolher</strong>
       <span>Pode enviar os dois documentos juntos</span>
     </div>
-    <input type="file" id="arquivo" accept="application/pdf,image/*" multiple hidden>
-
+    <input type="file" id="arq" accept="application/pdf,image/*" multiple hidden>
     <div class="btns">
-      <button class="b-prim" id="btnExemplo">Ver com exemplo real (CRLV RRR3H29)</button>
-      <button class="b-sec" id="btnColar">Colar texto do documento</button>
+      <button class="b-prim" id="bExemplo">Ver com exemplo real (RRR3H29)</button>
+      <button class="b-sec" id="bColar">Colar texto do documento</button>
     </div>
-
-    <div id="painelColar" style="display:none;margin-top:14px">
-      <textarea id="textoColar" placeholder="Cole aqui o texto do documento (Ctrl+A / Ctrl+C no PDF e cole)."></textarea>
-      <div class="btns">
-        <button class="b-prim" id="btnProcessarTexto">Processar texto</button>
-      </div>
+    <div id="pColar" style="display:none;margin-top:12px">
+      <textarea id="txtColar" placeholder="Cole aqui o texto do documento."></textarea>
+      <div class="btns"><button class="b-prim" id="bProc">Processar texto</button></div>
     </div>
-
     <div class="log" id="log"></div>
     <div id="avisos"></div>
   </div>
 
-  <!-- 2. CAMPOS -->
-  <div class="card" id="cardCampos" style="display:none">
-    <h2>2. Campos extraídos</h2>
-    <div class="dica">Verde = veio do documento. Cinza = não encontrado.</div>
+  <div class="card">
+    <h2>Veículo da vistoria</h2>
+    <div class="dica">Escolha o veículo. Cadastro é a fonte de verdade — vem preenchido, sem depender de documento novo.</div>
+    <select id="selVeic"><option value="">— selecione —</option></select>
+    <div id="resVeic" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ============ ABA 2 ============ -->
+<section id="aba-cam" hidden>
+  <div class="card">
+    <h2>Campos extraídos</h2>
+    <div class="dica">Verde = veio do documento. Âmbar = precisa de pessoa.</div>
     <div class="kpis" id="kpis"></div>
     <div style="overflow-x:auto">
       <table>
-        <thead><tr><th>Campo</th><th>Valor encontrado</th><th>Origem</th><th>Status</th></tr></thead>
-        <tbody id="corpoCampos"></tbody>
+        <thead><tr><th>Campo</th><th>Valor</th><th>Origem</th><th>Status</th></tr></thead>
+        <tbody id="corpo"></tbody>
       </table>
     </div>
-    <div id="cruzada" style="margin-top:14px"></div>
+    <div id="cruz" style="margin-top:12px"></div>
+    <div class="btns"><button class="b-prim" id="bIrFicha">Ir para a ficha do veículo</button></div>
+  </div>
+</section>
+
+<!-- ============ ABA 3 ============ -->
+<section id="aba-fic" hidden>
+  <div id="cabVeic" class="cab-veic">
+    <div><div class="pl" id="cvPlaca">—</div><div style="font-size:11px;opacity:.85" id="cvPref">—</div></div>
+    <div class="li" id="cvLinha">Linha não informada</div>
   </div>
 
-  <!-- 3. LAUDO -->
-  <div id="laudo" style="display:none">
-    <div class="cab">
-      <div class="l1">PREFEITURA MUNICIPAL DE SORRISO</div>
-      <div class="l2">SECRETARIA MUNICIPAL DE EDUCAÇÃO</div>
-      <div class="l3">DEPARTAMENTO DE TRANSPORTE ESCOLAR</div>
-      <div class="tit">LAUDO DE VISTORIA DE ESCOLARES</div>
+  <div class="bloco somente">
+    <h3>Dados do veículo <span class="tag auto">auto</span></h3>
+    <div id="dadosAuto"></div>
+  </div>
+
+  <div class="bloco">
+    <h3>Completar na vistoria <span class="tag man">manual</span></h3>
+    <div class="man-grid">
+      <div><label>Linha de fretamento</label><input type="text" id="fLinha"></div>
+      <div><label>Prefixo</label><input type="text" id="fPrefixo"></div>
+      <div><label>Motorista</label><input type="text" id="fMotorista"></div>
+      <div><label>CNH (nº registro)</label><input type="text" id="fCnh"></div>
+      <div><label>Categoria da CNH</label><input type="text" id="fCatCnh" placeholder="D, AD, E..."></div>
+      <div><label>Vencimento da CNH</label><input type="date" id="fVencCnh"></div>
+      <div><label>Apto transp. escolar</label>
+        <select id="fAptoEsc"><option value="">—</option><option>Sim</option><option>Não</option></select></div>
+      <div><label>Apto transp. remunerado</label>
+        <select id="fAptoRem"><option value="">—</option><option>Sim</option><option>Não</option></select></div>
+      <div><label>Odômetro (KM)</label><input type="number" id="fOdometro" inputmode="numeric"></div>
     </div>
-    <div class="grade" id="gradeLaudo"></div>
-    <div class="rodape">
-      Documento gerado a partir da leitura automática do CRLV e do certificado de cronotacógrafo.<br>
-      Protótipo para validação — sem validade oficial.
+  </div>
+
+  <div class="card">
+    <h2>Checklist de vistoria</h2>
+    <div class="dica">Suficiente / Insuficiente / Falta. Marcar "Falta" exige foto da evidência.</div>
+    <div class="check" id="checklist"></div>
+  </div>
+</section>
+
+<!-- ============ ABA 4 ============ -->
+<section id="aba-fec" hidden>
+  <div class="card">
+    <h2>Resultado</h2>
+    <div id="resultado"></div>
+  </div>
+
+  <div class="card">
+    <h2>Assinaturas</h2>
+    <div class="dica">Um por vez. Toque em "Passar o aparelho" após assinar.</div>
+    <div class="assin">
+      <div class="quem" id="quemAssina">Vistoriador</div>
+      <canvas id="canvasAss"></canvas>
+      <div class="btns">
+        <button class="b-sec" id="bLimparAss">Limpar</button>
+        <button class="b-prim" id="bProxAss">Passar o aparelho</button>
+      </div>
+      <div class="log" id="logAss"></div>
     </div>
   </div>
 
-  <div class="btns no-print" id="btnsLaudo" style="display:none">
-    <button class="b-print" id="btnImprimir">Imprimir este cabeçalho</button>
-    <button class="b-sec" id="btnLimpar">Limpar e começar de novo</button>
+  <div class="card no-print">
+    <div class="btns">
+      <button class="b-ok" id="bLaudo">Gerar laudo e imprimir</button>
+      <button class="b-sec" id="bNova">Nova vistoria</button>
+    </div>
   </div>
 
-  <div class="card no-print" id="cardFalta" style="display:none">
-    <h2>O que o fiscal ainda precisa informar</h2>
-    <div class="dica">Estes campos não existem em documento nenhum — são preenchidos na vistoria.</div>
-    <div id="listaFalta"></div>
-  </div>
+  <div id="laudo" hidden></div>
+</section>
 
 </div>
 
-<script>
-/* ============ ESTADO ============ */
-const dados = {};
-const origem = {};
-let docsLidos = [];
+<div class="rodape-fixo" id="rod" hidden>
+  <div class="res" id="resRod">0 de 42 itens</div>
+  <button class="b-am" id="bFechar">Finalizar vistoria</button>
+</div>
 
-const CAMPO_LABEL = {
-  placa:'Placa', exercicio:'Exercício', renavam:'RENAVAM', chassi:'Chassi',
-  anoFab:'Ano fabricação', anoModelo:'Ano modelo', marcaModelo:'Marca / Modelo / Versão',
-  marca:'Marca', modelo:'Modelo', especie:'Espécie / Tipo', cor:'Cor predominante',
-  combustivel:'Combustível', lotacao:'Lotação', empresa:'Empresa (razão social)',
-  cnpj:'CNPJ', crv:'Número do CRV', emissao:'Emissão do CRLV',
-  categoriaVeiculo:'Categoria do veículo',
-  tacCert:'Certificado do tacógrafo', tacSerie:'Nº de série do tacógrafo',
-  tacMarca:'Marca do tacógrafo', tacModelo:'Modelo do tacógrafo',
-  tacValidade:'Validade do tacógrafo', tacEmissao:'Tacógrafo emitido em',
-  tacPosto:'Posto executor'
+<script>
+/* ==========================================================
+   CONFIGURAÇÃO — troque aqui o caminho da logo se necessário
+   ========================================================== */
+const LOGO_URL = './logo.png';
+/* Para usar o Drive, troque por: */
+/* const LOGO_URL = 'https://lh3.googleusercontent.com/d/SEU_ID'; */
+
+document.getElementById('logo').src = LOGO_URL;
+document.getElementById('logo').onerror = () => {
+  document.getElementById('logo').style.display = 'none';
+  document.getElementById('logoFallback').style.display = 'block';
 };
 
-/* ============ PDF ============ */
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc =
     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
 
-function agruparLinhas(itens){
+/* ========== ESTADO ========== */
+const E = {
+  extraido:{}, origem:{}, docs:[], veiculo:null,
+  manual:{}, checklist:{}, fotos:{}, assinaturas:{}
+};
+let assinanteAtual = 0;
+const ASSINANTES = ['Vistoriador','Supervisor','Responsável pela empresa'];
+
+/* ========== CADASTRO ========== */
+const VEICULOS_PADRAO = [
+  {prefixo:'', placa:'RRR3H29', renavam:'01319518718', chassi:'9532G82WXNR015060',
+   marca:'VW/BUSSCAR', modelo:'ELBUSS320', anoFab:'2021', anoModelo:'2022',
+   cor:'BRANCA', lotacao:'49P', categoria:'ALUGUEL', empresa:'FRETAMENTO VIACAO LTDA'}
+];
+let VEICULOS = VEICULOS_PADRAO;
+
+fetch('./veiculos.json').then(r => r.ok ? r.json() : null)
+  .then(j => { if (Array.isArray(j) && j.length) { VEICULOS = j; montarSelect(); } })
+  .catch(()=>{});
+
+function montarSelect(){
+  const s = document.getElementById('selVeic');
+  s.innerHTML = '<option value="">— selecione —</option>' +
+    VEICULOS.map((v,i)=>`<option value="${i}">${v.placa}${v.prefixo?' · '+v.prefixo:''}</option>`).join('');
+}
+montarSelect();
+
+document.getElementById('selVeic').addEventListener('change', ev => {
+  const i = ev.target.value;
+  if (i === '') { E.veiculo = null; document.getElementById('resVeic').innerHTML=''; return; }
+  E.veiculo = VEICULOS[Number(i)];
+  document.getElementById('resVeic').innerHTML =
+    `<div class="aviso vd">Veículo selecionado: <b>${E.veiculo.placa}</b> — dados do cadastro carregados.</div>`;
+  renderFicha();
+});
+
+/* ========== PDF ========== */
+function agrupar(itens){
   const linhas = [];
   itens.forEach(it => {
     if (!it.str || !it.str.trim()) return;
-    const y = Math.round(it.transform[5]);
-    const x = it.transform[4];
-    let alvo = linhas.find(l => Math.abs(l.y - y) <= 3);
-    if (!alvo) { alvo = { y, partes: [] }; linhas.push(alvo); }
-    alvo.partes.push({ x, s: it.str });
+    const y = Math.round(it.transform[5]), x = it.transform[4];
+    let l = linhas.find(o => Math.abs(o.y - y) <= 3);
+    if (!l) { l = {y, p:[]}; linhas.push(l); }
+    l.p.push({x, s:it.str});
   });
-  return linhas
-    .sort((a,b) => b.y - a.y)
-    .map(l => l.partes.sort((a,b) => a.x - b.x).map(p => p.s).join(' ').replace(/\s+/g,' ').trim())
-    .filter(Boolean);
+  return linhas.sort((a,b)=>b.y-a.y)
+    .map(l=>l.p.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' ')
+    .replace(/\s+/g,' ').trim()).filter(Boolean);
 }
 
 async function lerPDF(file){
   const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-  let linhas = [];
-  for (let p = 1; p <= pdf.numPages; p++){
-    const page = await pdf.getPage(p);
-    const tc = await page.getTextContent();
-    linhas = linhas.concat(agruparLinhas(tc.items));
+  const pdf = await pdfjsLib.getDocument({data:buf}).promise;
+  let out = [];
+  for (let p=1; p<=pdf.numPages; p++){
+    const pg = await pdf.getPage(p);
+    const tc = await pg.getTextContent();
+    out = out.concat(agrupar(tc.items));
   }
-  return linhas;
+  return out;
 }
 
-/* ============ EXTRAÇÃO ============ */
-const ROTULOS_IGNORAR = new Set([
-  'INSTRUMENTO','MARCA','MODELO','NÚMERO DE SÉRIE','NUMERO DE SERIE','CRONOTACÓGRAFO',
-  'VEÍCULO','VEICULO','ANO','RENAVAM','CHASSI','PLACA','CATEGORIA','COMBUSTÍVEL',
-  'COR PREDOMINANTE','EXERCÍCIO','EXERCICIO','LOTAÇÃO','LOTACAO','ESPÉCIE / TIPO'
-]);
+/* ========== EXTRAÇÃO ========== */
+const LIXO = ['ASSINADO','DETRAN','CERTIFICO','DOCUMENTO EMITIDO','VALIDADE',
+  'DADOS DO SEGURO','INFORMAÇÕES DO SEGURO','OBSERVAÇÕES','MENSAGENS','REPASSE',
+  'CAT. TARIF','VALOR DO IOF','CONSTANTE','POTÊNCIA','PESO BRUTO','CMT','EIXOS',
+  'MOTOR','CÓDIGO DE SEGURANÇA','PLACA ANTERIOR','CARROCERIA','CAPACIDADE',
+  'CPF / CNPJ','CÓDIGO RENAVAM','LOCAL','DATA','CAT','ÁLCOOL'];
 
-function apos(linhas, labelRe, valorRe, max=6){
-  for (let i = 0; i < linhas.length; i++){
-    if (labelRe.test(linhas[i].trim())){
-      for (let j = i+1; j < Math.min(i+1+max, linhas.length); j++){
-        const m = linhas[j].match(valorRe);
+function ehLixo(s){
+  const u = s.toUpperCase().trim();
+  if (u.length < 3) return true;
+  if (/^[*\s\-\/]+$/.test(u)) return true;
+  return LIXO.some(t => u.includes(t));
+}
+
+function apos(linhas, re, vr, max=6){
+  for (let i=0;i<linhas.length;i++){
+    if (re.test(linhas[i].trim())){
+      for (let j=i+1;j<Math.min(i+1+max,linhas.length);j++){
+        const m = linhas[j].match(vr);
         if (m) return m[0];
       }
     }
@@ -261,14 +394,12 @@ function apos(linhas, labelRe, valorRe, max=6){
   return null;
 }
 
-function primeiraLinhaUtil(linhas, labelRe, max=6){
-  for (let i = 0; i < linhas.length; i++){
-    if (labelRe.test(linhas[i].trim())){
-      for (let j = i+1; j < Math.min(i+1+max, linhas.length); j++){
+function primeira(linhas, re, max=6){
+  for (let i=0;i<linhas.length;i++){
+    if (re.test(linhas[i].trim())){
+      for (let j=i+1;j<Math.min(i+1+max,linhas.length);j++){
         const s = linhas[j].trim();
-        if (!s) continue;
-        if (ROTULOS_IGNORAR.has(s.toUpperCase())) continue;
-        if (/^(CÓDIGO|CODIGO|NÚMERO|NUMERO|DATA)\b/i.test(s)) continue;
+        if (!s || ehLixo(s)) continue;
         return s;
       }
     }
@@ -276,8 +407,49 @@ function primeiraLinhaUtil(linhas, labelRe, max=6){
   return null;
 }
 
-function tipoDocumento(texto){
-  const u = texto.toUpperCase();
+function acharAnos(linhas){
+  for (let i=0;i<linhas.length;i++){
+    if (/ANO\s*FABRICA/i.test(linhas[i])){
+      for (let j=i+1;j<Math.min(i+5,linhas.length);j++){
+        const a = linhas[j].match(/\b(19|20)\d{2}\b/g) || [];
+        if (a.length >= 2) return [a[0], a[1]];
+        if (a.length === 1){
+          for (let k=j+1;k<Math.min(j+4,linhas.length);k++){
+            const b = linhas[k].match(/\b(19|20)\d{2}\b/g) || [];
+            if (b.length) return [a[0], b[0]];
+          }
+        }
+      }
+    }
+  }
+  return [];
+}
+
+const MARCAS = /^(VW|VOLKSWAGEN|MARCOPOLO|IVECO|MERCEDES|SCANIA|FORD|CHEVROLET|TOYOTA|HYUNDAI|KIA|RENAULT|FIAT|AGRALE|MASCARELLO|NEOBUS|BUSSCAR|CAIO|COMIL|VOLARE|VOLVO|DAF|JAC|SHACMAN)\b/i;
+
+function acharMarca(linhas){
+  for (const l of linhas){
+    const s = l.trim();
+    if (!s || ehLixo(s)) continue;
+    if (MARCAS.test(s)) return s;
+  }
+  return null;
+}
+
+const CAMPOS_LABEL = {
+  placa:'Placa', exercicio:'Exercício', renavam:'RENAVAM', chassi:'Chassi',
+  anoFab:'Ano fabricação', anoModelo:'Ano modelo', marca:'Marca', modelo:'Modelo',
+  especie:'Espécie / Tipo', cor:'Cor', combustivel:'Combustível', lotacao:'Lotação',
+  categoria:'Categoria do veículo', empresa:'Empresa', cnpj:'CNPJ', crv:'Nº do CRV',
+  emissao:'Emissão CRLV', tacCert:'Certificado tacógrafo', tacSerie:'Nº série tacógrafo',
+  tacMarca:'Marca tacógrafo', tacModelo:'Modelo tacógrafo',
+  tacValidade:'Validade tacógrafo', tacEmissao:'Emissão tacógrafo', tacPosto:'Posto executor'
+};
+
+const CAMPOS_ORDEM = Object.keys(CAMPOS_LABEL);
+
+function tipoDoc(t){
+  const u = t.toUpperCase();
   if (u.includes('REGISTRO E LICENCIAMENTO')) return 'CRLV';
   if (u.includes('CRONOTACÓGRAFO') || u.includes('CERTIFICADO PRELIMINAR')) return 'Cronotacógrafo';
   return 'Não identificado';
@@ -285,193 +457,451 @@ function tipoDocumento(texto){
 
 function extrairCRLV(linhas){
   const t = linhas.join('\n');
-  const set = (k, v) => {
-    if (v){ dados[k] = String(v).trim(); origem[k] = 'CRLV'; }
-  };
+  const set = (k,v) => { if (v){ E.extraido[k]=String(v).trim(); E.origem[k]='CRLV'; } };
 
   set('placa', apos(linhas, /^PLACA\b/i, /\b[A-Z]{3}[0-9][A-Z0-9][0-9]{2}\b/));
   set('exercicio', apos(linhas, /EXERC[ÍI]CIO/i, /\b20\d{2}\b/));
   set('renavam', apos(linhas, /RENAVAM/i, /\b\d{9,11}\b/));
   set('chassi', apos(linhas, /CHASSI/i, /\b[A-Z0-9]{17}\b/));
 
-  const anos = t.match(/\b(19|20)\d{2}\b/g) || [];
+  const anos = acharAnos(linhas);
   if (anos[0]) set('anoFab', anos[0]);
   if (anos[1]) set('anoModelo', anos[1]);
 
-  const mm = primeiraLinhaUtil(linhas, /MARCA\s*\/\s*MODELO/i);
+  const mm = acharMarca(linhas);
   if (mm){
-    set('marcaModelo', mm);
-    const partes = mm.split(/\s*\/\s*/);
-    if (partes.length >= 2){
-      set('marca', partes[0]);
-      set('modelo', partes.slice(1).join(' / '));
-    }
+    const p = mm.split(/\s*\/\s*/);
+    set('marca', p[0]);
+    set('modelo', p.length > 1 ? p.slice(1).join(' / ') : '');
   }
 
-  set('especie', primeiraLinhaUtil(linhas, /ESP[ÉE]CIE/i));
+  set('especie', primeira(linhas, /ESP[ÉE]CIE/i, 4));
+  set('empresa', primeira(linhas, /^NOME$/i, 4));
 
   const cor = t.match(/\b(PRATA|BRANCA|BRANCO|AMAREL[OA]|AZUL|VERDE|VERMELH[AO]|PRET[AO]|CINZA|LARANJA|MARROM)\b/i);
   if (cor) set('cor', cor[0].toUpperCase());
 
-  const comb = t.match(/\b(DIESEL|GASOLINA|ETANOL|FLEX|[ÁA]LCOOL)\b/i);
-  if (comb) set('combustivel', comb[0].toUpperCase());
+  const cb = t.match(/\b(DIESEL|GASOLINA|ETANOL|FLEX)\b/i);
+  if (cb) set('combustivel', cb[0].toUpperCase());
 
-  const lot = t.match(/\b\d{1,2}\s?P\b/);
-  if (lot) set('lotacao', lot[0].replace(/\s+/g,''));
+  const lo = t.match(/\b\d{1,2}\s?P\b/);
+  if (lo) set('lotacao', lo[0].replace(/\s+/g,''));
 
-  set('empresa', primeiraLinhaUtil(linhas, /^NOME$/i));
-  set('cnpj', (t.match(/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/) || [])[0]);
-  set('crv', apos(linhas, /CRV/i, /\b\d{9,12}\b/));
+  set('cnpj', (t.match(/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/)||[])[0]);
+  set('crv', apos(linhas, /N[ÚU]MERO DO CRV/i, /\b\d{9,12}\b/));
 
   const em = t.match(/emitido por[^\n]*?em\s*(\d{2}\/\d{2}\/\d{4})/i);
   if (em) set('emissao', em[1]);
 
-  set('categoriaVeiculo', primeiraLinhaUtil(linhas, /^CATEGORIA$/i, 3));
+  const cat = t.match(/\b(ALUGUEL|PARTICULAR|OFICIAL|DIPLOM[ÁA]TICO)\b/i);
+  if (cat) set('categoria', cat[0].toUpperCase());
 }
 
-function extrairTacografo(linhas){
+function extrairTac(linhas){
   const t = linhas.join('\n');
-  const set = (k, v) => {
-    if (v){ dados[k] = String(v).trim(); origem[k] = 'Cronotacógrafo'; }
-  };
+  const set = (k,v) => { if (v){ E.extraido[k]=String(v).trim(); E.origem[k]='Cronotacógrafo'; } };
 
-  const cert = t.match(/CERTIFICADO PRELIMINAR:\s*([A-Z0-9]+)/i);
-  if (cert) set('tacCert', cert[1]);
+  const c = t.match(/CERTIFICADO PRELIMINAR:\s*([A-Z0-9]+)/i);
+  if (c) set('tacCert', c[1]);
 
   set('tacSerie', apos(linhas, /S[ÉE]RIE/i, /\b\d{6,10}\b/, 8));
-  set('tacMarca', primeiraLinhaUtil(linhas, /^Marca$/i, 8));
-  set('tacModelo', primeiraLinhaUtil(linhas, /^Modelo$/i, 8));
+  set('tacMarca', primeira(linhas, /^Marca$/i, 8));
+  set('tacModelo', primeira(linhas, /^Modelo$/i, 8));
 
-  const val = t.match(/validade at[ée]\s*(\d{2}\/\d{2}\/\d{4})/i);
-  if (val) set('tacValidade', val[1]);
+  const v = t.match(/validade at[ée]\s*(\d{2}\/\d{2}\/\d{4})/i);
+  if (v) set('tacValidade', v[1]);
 
-  const emi = t.match(/Emitido em\s*(\d{2}\/\d{2}\/\d{4})/i);
-  if (emi) set('tacEmissao', emi[1]);
+  const e = t.match(/Emitido em\s*(\d{2}\/\d{2}\/\d{4})/i);
+  if (e) set('tacEmissao', e[1]);
 
-  set('tacPosto', primeiraLinhaUtil(linhas, /NOME\s*\/\s*RAZ[ÃA]O SOCIAL DO POSTO/i, 4));
+  set('tacPosto', primeira(linhas, /NOME\s*\/\s*RAZ[ÃA]O SOCIAL DO POSTO/i, 4));
 }
 
-function processarTexto(texto, nomeArquivo){
-  const linhas = texto.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  return processarLinhas(linhas, nomeArquivo);
-}
-
-function processarLinhas(linhas, nomeArquivo){
-  const texto = linhas.join('\n');
-  const tipo = tipoDocumento(texto);
-
+function processar(linhas, nome){
+  const tipo = tipoDoc(linhas.join('\n'));
   if (tipo === 'CRLV') extrairCRLV(linhas);
-  else if (tipo === 'Cronotacógrafo') extrairTacografo(linhas);
-
-  docsLidos.push({ nome: nomeArquivo || tipo, tipo });
-  return { tipo, total: linhas.length };
+  else if (tipo === 'Cronotacógrafo') extrairTac(linhas);
+  E.docs.push({nome: nome || tipo, tipo});
+  return {tipo, total: linhas.length};
 }
 
-/* ============ RENDER ============ */
-const CAMPOS_ORDEM = [
-  'placa','exercicio','renavam','chassi','anoFab','anoModelo','marcaModelo','marca','modelo',
-  'especie','cor','combustivel','lotacao','categoriaVeiculo','empresa','cnpj','crv','emissao',
-  'tacCert','tacSerie','tacMarca','tacModelo','tacValidade','tacEmissao','tacPosto'
-];
-
+/* ========== RENDER CONFERÊNCIA ========== */
 function renderCampos(){
-  const corpo = document.getElementById('corpoCampos');
-  corpo.innerHTML = CAMPOS_ORDEM.map(k => {
-    const v = dados[k];
-    return `<tr>
-      <td>${CAMPO_LABEL[k] || k}</td>
-      <td class="val">${v ? escapeHtml(v) : '—'}</td>
-      <td>${origem[k] || '—'}</td>
-      <td>${v ? '<span class="tag auto">Automático</span>' : '<span class="tag manual">Não encontrado</span>'}</td>
-    </tr>`;
+  document.getElementById('corpo').innerHTML = CAMPOS_ORDEM.map(k => {
+    const v = E.extraido[k];
+    return `<tr><td>${CAMPOS_LABEL[k]}</td>
+      <td class="val">${v ? esc(v) : '—'}</td>
+      <td>${E.origem[k] || '—'}</td>
+      <td>${v ? '<span class="tag auto">automático</span>' : '<span class="tag man">manual</span>'}</td></tr>`;
   }).join('');
 
-  const auto = CAMPOS_ORDEM.filter(k => dados[k]).length;
-  const falta = CAMPOS_ORDEM.length - auto;
-  document.getElementById('kpis').innerHTML = `
-    <div class="kpi ok"><div class="n">${auto}</div><div class="r">campos automáticos</div></div>
-    <div class="kpi man"><div class="n">${falta}</div><div class="r">não encontrados</div></div>
-    <div class="kpi"><div class="n">${docsLidos.length}</div><div class="r">documento(s) lido(s)</div></div>
-  `;
+  const auto = CAMPOS_ORDEM.filter(k => E.extraido[k]).length;
+  document.getElementById('kpis').innerHTML =
+    `<div class="kpi ok"><div class="n">${auto}</div><div class="r">campos automáticos</div></div>
+     <div class="kpi man"><div class="n">${CAMPOS_ORDEM.length-auto}</div><div class="r">não encontrados</div></div>
+     <div class="kpi"><div class="n">${E.docs.length}</div><div class="r">documentos lidos</div></div>`;
 
-  document.getElementById('cardCampos').style.display = 'block';
-  renderCruzada();
-}
-
-function renderCruzada(){
-  const box = document.getElementById('cruzada');
-  if (docsLidos.length < 2){
-    box.innerHTML = `<div class="aviso amarelo">Conferência cruzada: aguardando o segundo documento.</div>`;
-    return;
+  const cx = document.getElementById('cruz');
+  if (E.docs.length < 2){
+    cx.innerHTML = '<div class="aviso am">Conferência cruzada: aguardando o segundo documento.</div>';
+  } else if (E.extraido.placa && E.extraido.chassi && E.extraido.renavam){
+    cx.innerHTML = `<div class="aviso vd"><b>Confere:</b> placa ${esc(E.extraido.placa)}, RENAVAM ${esc(E.extraido.renavam)} e chassi ${esc(E.extraido.chassi)} batem entre os documentos.</div>`;
+  } else {
+    cx.innerHTML = '<div class="aviso vm"><b>Divergência:</b> os documentos não trouxeram os três identificadores. Confira antes de seguir.</div>';
   }
-  const ok = dados.placa && dados.chassi && dados.renavam;
-  box.innerHTML = ok
-    ? `<div class="aviso verde"><b>Conferência cruzada:</b> placa ${dados.placa}, RENAVAM ${dados.renavam} e chassi ${dados.chassi} conferem entre os dois documentos.</div>`
-    : `<div class="aviso vermelho"><b>Divergência:</b> os documentos não trouxeram os três identificadores. Confira manualmente antes de prosseguir.</div>`;
 }
 
-function campoLaudo(rotulo, chave, opts={}){
-  const v = chave ? dados[chave] : null;
-  const manual = !v;
-  const mostrar = v || (opts.placeholder || 'a preencher');
-  return `<div class="campo">
-    <span class="rot">${rotulo}</span>
-    <span class="val ${manual ? 'vazio' : ''}">${escapeHtml(mostrar)}</span>
-    <span class="bg ${manual ? 'man' : 'auto'}">${manual ? 'manual' : 'auto'}</span>
-  </div>`;
+/* ========== FICHA ========== */
+const ITENS = [
+ 'Identificação ESCOLAR – Faixa 40 cm','Pintura e Lataria','Buzina','Alerta',
+ 'Setas dianteiras','Farol (alto e baixo)','Limpador de para-brisa','Para-brisa / vidros',
+ 'Luz superior dianteiras','Luz superior traseiras','Setas traseiras','Luz de freio',
+ 'Luz de ré','Sirene de ré','Luz de placa','Luz de posição','Espelho retrovisor externo',
+ 'Pneus / sulcos','Chave de roda, Macaco, Triângulo','Estepe','Forro e borracha das portas',
+ 'Extintor (validade e Inmetro)','Monitor câmera de ré','Luz do velocímetro','Tacógrafo',
+ 'Pala de sol','Espelho retrovisor interno','Luz interna','Bancos estofados',
+ 'Cintos de Segurança','Acionador de vidro e maçanetas','Trava de janela / abertura',
+ 'Sinalização de saída de emergência','Higiene','Elevador (PNE)','Amortecedores',
+ 'Escapamento','Freios (lonas/pastilhas)','Freio de Estacionamento','Suspensão',
+ 'Vazamento do motor','Volante / folga na direção'
+];
+
+function dadosVeiculo(){
+  const v = Object.assign({}, E.veiculo || {});
+  // documento sobrescreve o cadastro quando existir
+  ['placa','renavam','chassi','marca','modelo','anoFab','anoModelo','cor','lotacao','categoria','empresa']
+    .forEach(k => { if (E.extraido[k]) v[k] = E.extraido[k]; });
+  if (E.extraido.tacValidade) v.tacValidade = E.extraido.tacValidade;
+  if (E.extraido.crv) v.crv = E.extraido.crv;
+  if (E.extraido.emissao) v.emissao = E.extraido.emissao;
+  if (E.extraido.combustivel) v.combustivel = E.extraido.combustivel;
+  return v;
 }
 
-function renderLaudo(){
-  const tac = dados.tacValidade ? `Válido até ${dados.tacValidade}` : '';
-  document.getElementById('gradeLaudo').innerHTML =
-    campoLaudo('Linha de Fretamento:', null) +
-    campoLaudo('Prefixo:', null) +
-    campoLaudo('Empresa:', 'empresa') +
-    campoLaudo('PLACA:', 'placa') +
-    campoLaudo('RENAVAN:', 'renavam') +
-    campoLaudo('Categoria:', 'categoriaVeiculo') +
-    campoLaudo('MOTORISTA:', null) +
-    campoLaudo('CNH:', null) +
-    campoLaudo('Apto Transporte Escolar:', null) +
-    campoLaudo('Apto Transporte Remunerado:', null) +
-    campoLaudo('Categoria da CNH:', null) +
-    campoLaudo('Vencimento CNH:', null) +
-    campoLaudo('CRLV nº:', 'crv') +
-    campoLaudo('LOTAÇÃO:', 'lotacao') +
-    campoLaudo('Emissão CRLV:', 'emissao') +
-    campoLaudo('Marca:', 'marca') +
-    campoLaudo('Modelo:', 'modelo') +
-    campoLaudo('Ano Fab.:', 'anoFab') +
-    campoLaudo('Chassi:', 'chassi') +
-    campoLaudo('Cor:', 'cor') +
-    campoLaudo('Tacógrafo:', 'tacValidade') +
-    campoLaudo('Odômetro (KM):', null) +
-    campoLaudo('Combustível:', 'combustivel');
+function renderFicha(){
+  const v = dadosVeiculo();
+  document.getElementById('cvPlaca').textContent = v.placa || 'SEM PLACA';
+  document.getElementById('cvPref').textContent = v.prefixo || 'prefixo não cadastrado';
+  document.getElementById('cvLinha').textContent = document.getElementById('fLinha').value
+    ? 'Linha ' + document.getElementById('fLinha').value : 'Linha não informada';
 
-  document.getElementById('laudo').style.display = 'block';
-  document.getElementById('btnsLaudo').style.display = 'flex';
-
-  const faltando = [
-    ['Linha de Fretamento', 'vem da lista de motoristas/linhas da empresa'],
-    ['Prefixo', 'código interno do município (ex.: ON-113)'],
-    ['Motorista', 'vem da lista de motoristas da empresa'],
-    ['CNH, categoria e vencimento', 'lidos da CNH enviada pela empresa'],
-    ['Apto transporte escolar / remunerado', 'conferido no curso de transporte escolar'],
-    ['Odômetro (KM)', 'lido no painel do ônibus, no ato da vistoria']
+  const linhas = [
+    ['Empresa', v.empresa], ['RENAVAN', v.renavam], ['Categoria', v.categoria],
+    ['CRLV nº', v.crv], ['Lotação', v.lotacao], ['Emissão CRLV', v.emissao],
+    ['Marca', v.marca], ['Modelo', v.modelo],
+    ['Ano', (v.anoFab && v.anoModelo) ? v.anoFab+'/'+v.anoModelo : v.anoFab],
+    ['Chassi', v.chassi], ['Cor', v.cor],
+    ['Tacógrafo', v.tacValidade ? 'válido até '+v.tacValidade : ''],
+    ['Combustível', v.combustivel]
   ];
-  document.getElementById('cardFalta').style.display = 'block';
-  document.getElementById('listaFalta').innerHTML = faltando.map(f =>
-    `<div style="font-size:12.5px;padding:7px 0;border-bottom:1px solid #EDF1F7">
-      <b style="color:#00215E">${f[0]}</b> — ${f[1]}</div>`
+  document.getElementById('dadosAuto').innerHTML = linhas.map(([k,val]) =>
+    `<div class="linha-campo"><span class="k">${k}</span>
+      <span class="v">${val ? esc(val) : '<span style="color:#B9C1CE;font-weight:500">não informado</span>'}</span></div>`
   ).join('');
+
+  if (!document.getElementById('checklist').dataset.montado){
+    document.getElementById('checklist').innerHTML = ITENS.map((nome,i) =>
+      `<div class="item" id="it${i}">
+        <div class="nome">${nome}</div>
+        <div class="ops">
+          <button class="s" data-i="${i}" data-s="S">Suf.</button>
+          <button class="i" data-i="${i}" data-s="I">Insuf.</button>
+          <button class="f" data-i="${i}" data-s="F">Falta</button>
+        </div>
+        <div class="foto" id="fot${i}"></div>
+        <input type="file" id="file${i}" accept="image/*" capture="environment" hidden>
+        <input class="obs" id="obs${i}" placeholder="Observação do item">
+      </div>`).join('');
+    document.getElementById('checklist').dataset.montado = '1';
+    montarChecklist();
+    atualizarRodape();
+  }
 }
 
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function montarChecklist(){
+  document.getElementById('checklist').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-i]');
+    if (!b) return;
+    const i = b.dataset.i, s = b.dataset.s;
+
+    if (s === 'F'){
+      if (!E.fotos[i]) {
+        document.getElementById('file'+i).click();
+        document.getElementById('file'+i).onchange = e => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            E.fotos[i] = r.result;
+            marcar(i,'F');
+            document.getElementById('fot'+i).innerHTML =
+              `<img src="${r.result}" alt="evidência">
+               <div style="color:var(--erro);font-weight:700">Falta registrada com foto · ${agora()}</div>`;
+            atualizarRodape();
+          };
+          r.readAsDataURL(f);
+        };
+        return;
+      }
+      marcar(i,'F');
+    } else {
+      marcar(i,s);
+    }
+    atualizarRodape();
+  });
+
+  document.addEventListener('input', ev => {
+    if (ev.target.classList.contains('obs')){
+      const i = ev.target.id.replace('obs','');
+      E.checklist['obs'+i] = ev.target.value;
+    }
+  });
 }
 
-/* ============ EXEMPLOS ============ */
-const EXEMPLO_CRLV = `CERTIFICADO DE REGISTRO E LICENCIAMENTO DE VEÍCULO - DIGITAL
+function marcar(i,s){
+  E.checklist[i] = s;
+  const el = document.getElementById('it'+i);
+  el.classList.add('on');
+  el.querySelectorAll('.ops button').forEach(b => b.classList.remove('on'));
+  const cls = s==='S'?'s':s==='I'?'i':'f';
+  el.querySelector('.'+cls).classList.add('on');
+}
+
+function atualizarRodape(){
+  const marcados = Object.keys(E.checklist).filter(k=>!k.startsWith('obs')).length;
+  const faltas = Object.keys(E.checklist).filter(k=>!k.startsWith('obs') && E.checklist[k]==='F').length;
+  document.getElementById('resRod').textContent =
+    `${marcados} de ${ITENS.length} itens · ${faltas} pendência${faltas===1?'':'s'}`;
+}
+
+/* ========== ABAS ========== */
+document.querySelectorAll('.abas button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.abas button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    ['doc','cam','fic','fec'].forEach(t =>
+      document.getElementById('aba-'+t).hidden = (t !== b.dataset.t));
+    if (b.dataset.t === 'fic'){
+      document.getElementById('rod').hidden = false;
+      renderFicha();
+    } else if (b.dataset.t === 'fec'){
+      document.getElementById('rod').hidden = true;
+      renderResultado();
+    } else {
+      document.getElementById('rod').hidden = true;
+    }
+    window.scrollTo(0,0);
+  });
+});
+
+document.getElementById('bIrFicha').addEventListener('click', () =>
+  document.querySelector('.abas button[data-t="fic"]').click());
+document.getElementById('bFechar').addEventListener('click', () =>
+  document.querySelector('.abas button[data-t="fec"]').click());
+
+/* ========== RESULTADO ========== */
+function renderResultado(){
+  const faltas = ITENS.map((n,i)=>({n,i,s:E.checklist[i]}))
+    .filter(o=>o.s==='F');
+  const insuf = ITENS.map((n,i)=>({n,i,s:E.checklist[i]}))
+    .filter(o=>o.s==='I');
+  const apto = faltas.length === 0;
+
+  document.getElementById('resultado').innerHTML =
+    `<div style="font-size:24px;font-weight:800;color:${apto?'var(--ok)':'var(--erro)'}">
+       ${apto ? 'APTO' : 'INAPTO'}
+     </div>
+     <div style="font-size:12px;color:var(--cinza);margin-top:4px">
+       ${faltas.length} falta(s) · ${insuf.length} insuficiência(s)
+     </div>
+     ${(faltas.length||insuf.length) ? '<hr style="margin:12px 0;border:none;border-top:1px solid var(--borda)">' : ''}
+     ${[...faltas,...insuf].map(o =>
+        `<div style="font-size:12px;padding:6px 0;border-bottom:1px solid #EDF1F7">
+          <b style="color:${o.s==='F'?'var(--erro)':'var(--ambar)'}">
+            ${o.s==='F'?'FALTA':'INSUFICIENTE'}</b> — ${esc(o.n)}
+          ${E.fotos[o.i] ? `<br><img src="${E.fotos[o.i]}" style="max-width:110px;border-radius:6px;margin-top:5px">` : ''}
+          ${E.checklist['obs'+o.i] ? `<br><span style="color:var(--cinza)">${esc(E.checklist['obs'+o.i])}</span>` : ''}
+        </div>`).join('')}`;
+}
+
+/* ========== ASSINATURA ========== */
+const cv = document.getElementById('canvasAss');
+const ctx = cv.getContext('2d');
+let desenhando = false;
+
+function ajustarCanvas(){
+  const r = cv.getBoundingClientRect();
+  const img = cv.toDataURL();
+  cv.width = r.width * devicePixelRatio;
+  cv.height = r.height * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  ctx.lineWidth = 2.2; ctx.lineCap='round'; ctx.strokeStyle='#003087';
+  const im = new Image();
+  im.onload = () => ctx.drawImage(im,0,0,r.width,r.height);
+  im.src = img;
+}
+window.addEventListener('load', () => setTimeout(ajustarCanvas,120));
+window.addEventListener('resize', ajustarCanvas);
+
+function pos(ev){
+  const r = cv.getBoundingClientRect();
+  const t = ev.touches ? ev.touches[0] : ev;
+  return {x:t.clientX-r.left, y:t.clientY-r.top};
+}
+cv.addEventListener('pointerdown', e => { desenhando=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+cv.addEventListener('pointermove', e => { if(!desenhando) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); });
+cv.addEventListener('pointerup', () => desenhando=false);
+cv.addEventListener('pointerleave', () => desenhando=false);
+
+document.getElementById('bLimparAss').addEventListener('click', () => {
+  ctx.clearRect(0,0,cv.width,cv.height);
+});
+
+document.getElementById('bProxAss').addEventListener('click', () => {
+  const vazio = !cv.toDataURL().length;
+  E.assinaturas[assinanteAtual] = {nome: ASSINANTES[assinanteAtual], data: agora(), img: cv.toDataURL()};
+  document.getElementById('logAss').innerHTML =
+    `<b>${ASSINANTES[assinanteAtual]}</b> assinou em ${agora()}.`;
+  assinanteAtual = Math.min(assinanteAtual+1, ASSINANTES.length-1);
+  document.getElementById('quemAssina').textContent = ASSINANTES[assinanteAtual];
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if (assinanteAtual === ASSINANTES.length-1){
+    document.getElementById('bProxAss').textContent = 'Concluir assinaturas';
+  }
+});
+
+/* ========== LAUDO ========== */
+function gerarLaudo(){
+  const v = dadosVeiculo();
+  const g = document.getElementById('fLinha').value;
+  const pr = document.getElementById('fPrefixo').value;
+  const mo = document.getElementById('fMotorista').value;
+  const cn = document.getElementById('fCnh').value;
+  const cc = document.getElementById('fCatCnh').value;
+  const vc = document.getElementById('fVencCnh').value;
+  const ae = document.getElementById('fAptoEsc').value;
+  const ar = document.getElementById('fAptoRem').value;
+  const od = document.getElementById('fOdometro').value;
+
+  const c = (rot, val) =>
+    `<div class="campo"><span class="rot">${rot}</span>
+      <span class="v">${val ? esc(val) : ''}</span></div>`;
+
+  const ordem = [
+    ['Linha de Fretamento:', g], ['Prefixo:', pr], ['Empresa:', v.empresa],
+    ['PLACA:', v.placa], ['RENAVAN:', v.renavam], ['Categoria:', v.categoria],
+    ['MOTORISTA:', mo], ['CNH:', cn], ['Apto Transporte Escolar:', ae],
+    ['Apto Transporte Remunerado:', ar], ['Categoria (CNH):', cc],
+    ['Vencimento CNH:', vc], ['CRLV nº:', v.crv], ['LOTAÇÃO:', v.lotacao],
+    ['Emissão CRLV:', v.emissao], ['Marca:', v.marca], ['Modelo:', v.modelo],
+    ['Ano Fab.:', v.anoFab], ['Chassi:', v.chassi], ['Cor:', v.cor],
+    ['Tacógrafo:', v.tacValidade ? 'válido até '+v.tacValidade : ''],
+    ['Odômetro (KM):', od], ['Combustível:', v.combustivel]
+  ];
+
+  const itens = ITENS.map((n,i) => {
+    const s = E.checklist[i] || '';
+    return `<tr><td style="font-size:10px">${esc(n)}</td>
+      <td style="text-align:center">${s==='S'?'X':''}</td>
+      <td style="text-align:center">${s==='I'?'X':''}</td>
+      <td style="text-align:center">${s==='F'?'X':''}</td></tr>`;
+  }).join('');
+
+  const apto = !ITENS.some((n,i)=>E.checklist[i]==='F');
+
+  document.getElementById('laudo').innerHTML = `
+    <div class="cab">
+      <div class="l1">PREFEITURA MUNICIPAL DE SORRISO</div>
+      <div class="l2">SECRETARIA MUNICIPAL DE EDUCAÇÃO</div>
+      <div class="l3">DEPARTAMENTO DE TRANSPORTE ESCOLAR</div>
+      <div class="tit">LAUDO DE VISTORIA DE ESCOLARES</div>
+    </div>
+    <div class="grade">${ordem.map(([r,val])=>c(r,val)).join('')}</div>
+    <table>
+      <thead><tr><th>Item vistoriado</th><th style="text-align:center">Suf.</th>
+        <th style="text-align:center">Ins.</th><th style="text-align:center">Falta</th></tr></thead>
+      <tbody>${itens}</tbody>
+    </table>
+    <div style="margin-top:12px;font-size:10.5px">
+      <b>Observações:</b><br>
+      ${ITENS.map((n,i)=> E.checklist['obs'+i] ? `${esc(n)}: ${esc(E.checklist['obs'+i])}<br>` : '').join('') || '&nbsp;'}
+    </div>
+    <div style="margin-top:12px;font-size:12px;font-weight:800">
+      VISTORIA: ${apto ? '☑ APTO &nbsp; ☐ INAPTO' : '☐ APTO &nbsp; ☑ INAPTO'}
+    </div>
+    <div style="margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:9.5px;text-align:center">
+      <div>____________________________________<br>Vistoriador</div>
+      <div>____________________________________<br>Supervisor</div>
+      <div>____________________________________<br>Responsável pela Empresa</div>
+      <div>____________________________________<br>Comissão FUNDEB/PNATE</div>
+    </div>
+    <div class="rod">
+      Laudo emitido em ${agora()} · Sorriso/MT<br>
+      Documento gerado a partir da vistoria registrada no sistema.
+    </div>`;
+
+  document.getElementById('laudo').hidden = false;
+  document.getElementById('laudo').scrollIntoView({behavior:'smooth'});
+}
+
+document.getElementById('bLaudo').addEventListener('click', gerarLaudo);
+
+document.getElementById('bNova').addEventListener('click', () => {
+  if (!confirm('Começar uma nova vistoria? Os dados desta serão perdidos.')) return;
+  location.reload();
+});
+
+/* ========== UTIL ========== */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function agora(){
+  const d = new Date();
+  return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ========== UPLOAD ========== */
+const drop = document.getElementById('drop');
+const arq = document.getElementById('arq');
+const log = document.getElementById('log');
+const avisos = document.getElementById('avisos');
+
+drop.addEventListener('click', () => arq.click());
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.background='#E6EBF5'; });
+drop.addEventListener('dragleave', () => drop.style.background='');
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.style.background='';
+  if (e.dataTransfer.files.length) handle([...e.dataTransfer.files]);
+});
+arq.addEventListener('change', () => { if (arq.files.length) handle([...arq.files]); });
+
+async function handle(files){
+  avisos.innerHTML = '';
+  for (const f of files){
+    if (f.type.startsWith('image/')){
+      avisos.innerHTML += `<div class="aviso am"><b>${esc(f.name)}</b> é imagem. Este sistema lê PDF com camada de texto — foto exigiria OCR. Use o exemplo ou cole o texto.</div>`;
+      continue;
+    }
+    if (!f.name.toLowerCase().endsWith('.pdf')){
+      avisos.innerHTML += `<div class="aviso am">${esc(f.name)}: formato não suportado.</div>`;
+      continue;
+    }
+    try{
+      log.innerHTML += `<div>Lendo <b>${esc(f.name)}</b>…</div>`;
+      const linhas = await lerPDF(f);
+      const r = processar(linhas, f.name);
+      log.innerHTML += `<div>→ tipo: <b>${r.tipo}</b> · ${r.total} linhas</div>`;
+    }catch(err){
+      avisos.innerHTML += `<div class="aviso vm">Não foi possível ler <b>${esc(f.name)}</b>. Use "Colar texto do documento".</div>`;
+    }
+  }
+  renderCampos();
+  renderFicha();
+  document.querySelector('.abas button[data-t="cam"]').click();
+}
+
+/* ========== EXEMPLOS ========== */
+const EX_CRLV = `CERTIFICADO DE REGISTRO E LICENCIAMENTO DE VEÍCULO - DIGITAL
 CATEGORIA
 ALUGUEL
 CÓDIGO RENAVAM
@@ -510,7 +940,7 @@ LOTAÇÃO
 49P
 Documento emitido por DETRAN MT em 16/06/2026 às 08:55:58.`;
 
-const EXEMPLO_TAC = `INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA - INMETRO
+const EX_TAC = `INSTITUTO NACIONAL DE METROLOGIA, QUALIDADE E TECNOLOGIA - INMETRO
 CERTIFICADO PRELIMINAR: P30294358
 INSTRUMENTO
 Marca
@@ -536,93 +966,38 @@ A.C.O AUTO ELETRICA MARINGA LTDA
 Emitido em 13/07/2026
 com validade até 13/08/2026`;
 
-/* ============ EVENTOS ============ */
-const drop = document.getElementById('drop');
-const input = document.getElementById('arquivo');
-const log = document.getElementById('log');
-const avisos = document.getElementById('avisos');
-
-drop.addEventListener('click', () => input.click());
-drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-drop.addEventListener('drop', e => {
-  e.preventDefault(); drop.classList.remove('over');
-  if (e.dataTransfer.files.length) processarArquivos([...e.dataTransfer.files]);
-});
-input.addEventListener('change', () => { if (input.files.length) processarArquivos([...input.files]); });
-
-async function processarArquivos(files){
-  avisos.innerHTML = '';
-  log.innerHTML = '';
-  for (const f of files){
-    if (f.type.startsWith('image/')){
-      avisos.innerHTML += `<div class="aviso amarelo"><b>${escapeHtml(f.name)}</b> é imagem. Este protótipo lê apenas PDF com camada de texto — foto exigiria OCR. Use o botão de exemplo para ver o resultado.</div>`;
-      continue;
-    }
-    if (!f.name.toLowerCase().endsWith('.pdf')){
-      avisos.innerHTML += `<div class="aviso amarelo">${escapeHtml(f.name)}: formato não suportado.</div>`;
-      continue;
-    }
-    try{
-      log.innerHTML += `<div>Lendo <b>${escapeHtml(f.name)}</b>…</div>`;
-      const linhas = await lerPDF(f);
-      const r = processarLinhas(linhas, f.name);
-      log.innerHTML += `<div>→ tipo identificado: <b>${r.tipo}</b> · ${r.total} linhas de texto</div>`;
-    }catch(err){
-      avisos.innerHTML += `<div class="aviso vermelho">Não foi possível ler <b>${escapeHtml(f.name)}</b>: ${escapeHtml(err.message)}. Use "Colar texto do documento".</div>`;
-    }
-  }
-  renderCampos();
-  renderLaudo();
-}
-
-document.getElementById('btnExemplo').addEventListener('click', () => {
-  dados._reset = true;
-  Object.keys(dados).forEach(k => delete dados[k]);
-  Object.keys(origem).forEach(k => delete origem[k]);
-  docsLidos = [];
-  avisos.innerHTML = '';
-  log.innerHTML = '';
-
-  processarTexto(EXEMPLO_CRLV, 'CRLV exemplo');
-  processarTexto(EXEMPLO_TAC, 'Cronotacógrafo exemplo');
-
-  log.innerHTML = '<div>Exemplo carregado: CRLV + cronotacógrafo do veículo RRR3H29.</div>';
-  renderCampos();
-  renderLaudo();
+document.getElementById('bExemplo').addEventListener('click', () => {
+  E.extraido = {}; E.origem = {}; E.docs = [];
+  avisos.innerHTML = ''; log.innerHTML = '';
+  processar(EX_CRLV.split('\n').map(s=>s.trim()).filter(Boolean), 'CRLV exemplo');
+  processar(EX_TAC.split('\n').map(s=>s.trim()).filter(Boolean), 'Tacógrafo exemplo');
+  log.innerHTML = '<div>Exemplo carregado: CRLV + cronotacógrafo do RRR3H29.</div>';
+  renderCampos(); renderFicha();
+  document.querySelector('.abas button[data-t="cam"]').click();
 });
 
-document.getElementById('btnColar').addEventListener('click', () => {
-  const p = document.getElementById('painelColar');
+document.getElementById('bColar').addEventListener('click', () => {
+  const p = document.getElementById('pColar');
   p.style.display = p.style.display === 'none' ? 'block' : 'none';
 });
 
-document.getElementById('btnProcessarTexto').addEventListener('click', () => {
-  const txt = document.getElementById('textoColar').value.trim();
-  if (!txt){ avisos.innerHTML = '<div class="aviso amarelo">Cole algum texto primeiro.</div>'; return; }
+document.getElementById('bProc').addEventListener('click', () => {
+  const t = document.getElementById('txtColar').value.trim();
+  if (!t){ avisos.innerHTML = '<div class="aviso am">Cole algum texto primeiro.</div>'; return; }
   avisos.innerHTML = '';
-  const r = processarTexto(txt, 'texto colado');
+  const r = processar(t.split('\n').map(s=>s.trim()).filter(Boolean), 'texto colado');
   log.innerHTML = `<div>Texto processado · tipo: <b>${r.tipo}</b> · ${r.total} linhas</div>`;
-  renderCampos();
-  renderLaudo();
+  renderCampos(); renderFicha();
+  document.querySelector('.abas button[data-t="cam"]').click();
 });
 
-document.getElementById('btnImprimir').addEventListener('click', () => window.print());
-
-document.getElementById('btnLimpar').addEventListener('click', () => {
-  Object.keys(dados).forEach(k => delete dados[k]);
-  Object.keys(origem).forEach(k => delete origem[k]);
-  docsLidos = [];
-  log.innerHTML = ''; avisos.innerHTML = '';
-  document.getElementById('textoColar').value = '';
-  document.getElementById('cardCampos').style.display = 'none';
-  document.getElementById('laudo').style.display = 'none';
-  document.getElementById('btnsLaudo').style.display = 'none';
-  document.getElementById('cardFalta').style.display = 'none';
+document.getElementById('fLinha').addEventListener('input', () => {
+  document.getElementById('cvLinha').textContent =
+    document.getElementById('fLinha').value ? 'Linha ' + document.getElementById('fLinha').value : 'Linha não informada';
 });
 
 if (!window.pdfjsLib){
-  avisos.innerHTML = '<div class="aviso amarelo">A biblioteca de leitura de PDF não carregou (provavelmente sem internet). O botão de exemplo e o campo de colar texto continuam funcionando.</div>';
+  avisos.innerHTML = '<div class="aviso am">A biblioteca de leitura de PDF não carregou (sem internet?). O botão de exemplo e o campo de colar texto continuam funcionando.</div>';
 }
 </script>
 </body>
